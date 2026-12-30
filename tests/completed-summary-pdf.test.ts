@@ -47,3 +47,16 @@ test("Cuenta corriente unificada presenta compras y pagos a proveedor",async()=>
  const doc=completedSummaryDocument(source);assert.equal(doc.orders[0].settled,18000);
  const bytes=await buildCompletedSummaryPdf(doc,await loadPdfAssets());assert.equal((await PDFDocument.load(bytes)).getPageCount(),2);await writeFile("tmp/pdfs/resumen-cliente-proveedor.pdf",bytes);
 });
+
+
+test("Notas sin cargo se incluyen con saldo cero, sin precio interno, hasta cerrarlas",async()=>{
+ const source:CompletedCustomerSummary={...base,balance:0,credit:0,orders:[{...base.orders[0],number:501,no_charge:true,total:987654.32,completed_total:987654.32,balance:0,paid:0,items:[{description:"Imanes bonificados",quantity:500,amount:987654.32}]},{...base.orders[0],number:502,no_charge:true,no_charge_closed_at:"2026-12-30T15:00:00Z",balance:0}]};
+ const doc=completedSummaryDocument(source);
+ assert.deepEqual(doc.orders.map(o=>o.number),[501]);
+ assert.equal(doc.balance,0);assert.equal(doc.orders[0].no_charge,true);
+ assert.equal(doc.orders[0].total,0);assert.equal(doc.orders[0].completed_total,0);assert.equal(doc.orders[0].items[0].amount,0);
+ assert.ok(!JSON.stringify(doc).includes("987654"));
+ const bytes=await buildCompletedSummaryPdf(doc,await loadPdfAssets());
+ assert.equal((await PDFDocument.load(bytes)).getPageCount(),1);
+ await writeFile("tmp/pdfs/resumen-sin-cargo.pdf",bytes);
+});

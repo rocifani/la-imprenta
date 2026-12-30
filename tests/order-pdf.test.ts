@@ -100,3 +100,14 @@ test("El PDF de la nota distingue cruces de compras de dinero cobrado",async()=>
  assert.equal(data.paid,20000);assert.equal(data.settled,40000);assert.equal(data.balance,36000);
  const bytes=await buildCommercialPdf(data,await loadPdfAssets());await writeFile("tmp/pdfs/nota-con-cruce.pdf",bytes);
 });
+
+
+test("PDF comercial sin cargo conserva cantidades y oculta precio e IVA de referencia",async()=>{
+ const doc=customerOrderDocument({...order,no_charge:true,total:987654.32},items.map(i=>({...i,amount:987654.32,with_vat:true,vat_amount:171411.08})));
+ assert.equal(doc.noCharge,true);assert.equal(doc.total,0);assert.equal(doc.balance,0);
+ assert.equal(doc.items[0].amount,0);assert.equal(doc.items[0].vat,0);assert.equal(doc.items[0].withVat,false);
+ assert.ok(!JSON.stringify(doc).includes("987654"));
+ const bytes=await buildCommercialPdf(doc,await loadPdfAssets());
+ assert.equal((await PDFDocument.load(bytes)).getPageCount(),1);
+ await writeFile("tmp/pdfs/nota-sin-cargo.pdf",bytes);
+});

@@ -24,14 +24,15 @@ export async function buildCompletedSummaryPdf(data:CompletedSummaryDocument,ass
  header();paragraph(data.customer.name,{size:16,bold:true});
  for(const [label,value] of [["CUIT",data.customer.cuit?formatCuit(data.customer.cuit):""],["Teléfono",data.customer.phone],["Correo",data.customer.email],["Dirección",data.customer.address]])if(value)paragraph(label+": "+value,{size:9,after:3});
  y-=14;paragraph("TRABAJOS TERMINADOS",{size:11,bold:true});
- if(!data.orders.length)paragraph("No hay notas con trabajos terminados y saldo pendiente o a favor.");
+ if(!data.orders.length)paragraph("No hay notas con saldo ni notas sin cargo abiertas.");
  for(const order of data.orders){
   ensure(110);ruleLine();paragraph(documentNumber("NP",order.number)+" · "+formatDate(order.created_at),{size:12,bold:true});
   for(const item of order.items){
    ensure(48);const label=item.description;const lines=wrap(safe(label),bold,10,315);
-   text("Cant. "+item.quantity.toLocaleString("es-AR"),375,y,9);right(formatMoney(item.amount),y,10,bold);
+   text("Cant. "+item.quantity.toLocaleString("es-AR"),375,y,9);right(order.no_charge?"Sin cargo":formatMoney(item.amount),y,10,bold);
    for(const line of lines){ensure(16);text(line,margin,y,10,bold);y-=16;}y-=10;
   }
+  if(order.no_charge){paragraph("SIN CARGO",{size:11,bold:true,after:14});continue;}
   ensure(110);paragraph("Importe de los trabajos terminados: "+formatMoney(order.completed_total),{size:9});
   paragraph("Pagos y señas aplicados a la nota: "+formatMoney(order.paid),{size:9});
   if(order.settled>0)paragraph("Cruzado con compras: "+formatMoney(order.settled),{size:9});

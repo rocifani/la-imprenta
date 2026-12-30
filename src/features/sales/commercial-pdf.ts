@@ -111,7 +111,7 @@ export async function buildCommercialPdf(data: CustomerOrderDocument | CustomerQ
     ensure(47);
     continuingProduct = index + 1;
     right(item.quantity.toLocaleString("es-AR"), 432, y, 10);
-    right(formatMoney(item.amount), width - margin, y, 10, bold);
+    right(!isQuote&&data.noCharge?"Sin cargo":formatMoney(item.amount), width - margin, y, 10, bold);
     for (const title of titleLines) { ensure(17); text(title, margin, y, 11, bold); y -= 17; }
     if (item.specifications) paragraph(item.specifications, { maxWidth: 316, size: 9, after: 5 });
     if ("withVat" in item && item.withVat) {
@@ -136,11 +136,11 @@ export async function buildCommercialPdf(data: CustomerOrderDocument | CustomerQ
   }
   y -= 10;
   text(isQuote ? "TOTAL PRESUPUESTADO · ARS" : "TOTAL ACORDADO · ARS", margin, y, 10, bold);
-  right(formatMoney(data.total), width - margin, y - 2, 18, bold);
+  right(!isQuote&&data.noCharge?"SIN CARGO":formatMoney(data.total), width - margin, y - 2, 18, bold);
   y -= 26;
   }
   paragraph("Los importes corresponden al total de cada lote.", { size: 8 });
-  if (!isQuote) {
+  if (!isQuote && !data.noCharge) {
     ensure(100);
     paragraph(`Seña recibida: ${formatMoney(data.deposit)}`, {size:10});
     if (data.paid > data.deposit) paragraph(`Otros cobros registrados: ${formatMoney(data.paid-data.deposit)}`, {size:10});

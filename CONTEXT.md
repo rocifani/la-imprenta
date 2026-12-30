@@ -93,3 +93,8 @@ Muestras JPG: carga y almacenamiento postergados por decisión expresa del usuar
 **Trabajo general de la nota**: Descripción comercial común del encargo (ej.: imanes promocionales). Se muestra antes de los ítems en los PDFs de la nota.
 
 **Ítem / modelo de la nota**: Variante dentro del trabajo general (ej.: delfines o tortugas), con cantidad, precio e indicaciones particulares. Conserva su cierre de producción independiente. Las fichas técnicas anteriores por ítem pueden descartarse, autorizado por Rocío el 29/10/2026.
+
+
+**Nota sin cargo**: Nota cuyo precio se conserva solo como referencia interna. No genera deuda, atraso, cobro, aplicación de crédito ni cruce con compras. No se ofrece para facturar. Se marca desde la ficha, con confirmación, únicamente si no tiene señas, cobros, cruces ni facturación previos. Los trabajos terminados aparecen en el resumen del cliente con la leyenda Sin cargo y sin importes de referencia.
+
+**Cerrar sin cargo**: Cierre comercial explícito, permitido a Diseño o Finanzas cuando termina toda la producción. Retira la nota del resumen del cliente, conservando su historial y precio interno. No registra dinero ni la marca como pagada. La duplicación no hereda la bonificación ni el cierre.

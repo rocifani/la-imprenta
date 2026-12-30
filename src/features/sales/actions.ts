@@ -1,5 +1,6 @@
 "use server";
 
+import {getTeamAccess} from "@/features/auth/team-access";
 import {contactData as customerData} from "./contact-data";
 
 import { redirect } from "next/navigation";
@@ -191,4 +192,17 @@ export async function deleteOrder(_previous:FormState,form:FormData):Promise<For
  const db=await createSupabaseServerClient();const {error}=await db.rpc("delete_order",{p_order_id:id,p_revision:revision,p_number:number});
  if(error)return mutationError(error);
  refreshOrders();redirect("/panel/pedidos?deleted=1");
+}
+
+export async function changeNoCharge(_previous:FormState,form:FormData):Promise<FormState>{
+ const access=await getTeamAccess();
+ if(access.status!=="allowed")redirect("/acceso");
+ if(!access.roles.some(role=>role==="designer"||role==="finance"))return {error:"Necesitás el rol Diseño o Finanzas."};
+ const id=String(form.get("order_id")??""),revision=Number(form.get("charge_revision")),operation=String(form.get("operation")??"");
+ if(!validId(id)||!Number.isSafeInteger(revision)||revision<1||!["mark","unmark","close"].includes(operation))return {error:"Recargá la nota antes de continuar."};
+ const db=await createSupabaseServerClient();
+ const {error}=await db.rpc("set_order_no_charge",{p_order_id:id,p_revision:revision,p_no_charge:operation!=="unmark",p_close:operation==="close"});
+ if(error)return mutationError(error);
+ refreshOrders();
+ return {};
 }
