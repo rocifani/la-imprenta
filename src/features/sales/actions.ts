@@ -37,6 +37,19 @@ export async function saveCustomer(_previous: FormState, form: FormData): Promis
   redirect(form.has("contact_flags")&&form.get("is_customer")!=="on"?"/panel/clientes":`/panel/clientes/${id}?saved=1`);
 }
 
+export async function deleteCustomer(_previous: FormState, form: FormData): Promise<FormState> {
+  await requireDesigner();
+  const id = String(form.get("id") ?? "");
+  const version = readVersion(form);
+  if (!validId(id) || version == null || version < 1) return { error: "Recargá la ficha antes de eliminar." };
+  const db = await createSupabaseServerClient();
+  const { error } = await db.rpc("delete_customer", { p_id: id, p_version: version });
+  if (error) return mutationError(error);
+  revalidatePath("/panel/clientes", "layout");
+  revalidatePath("/panel/proveedores", "layout");
+  redirect("/panel/clientes?deleted=1");
+}
+
 function readItems(form: FormData, preserveIds=false, orderItems=false) {
   let source: unknown;
   try { source = JSON.parse(String(form.get("items") ?? "[]")); } catch { return { error: "Revisá los trabajos." }; }

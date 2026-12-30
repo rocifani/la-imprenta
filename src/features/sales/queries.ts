@@ -83,3 +83,12 @@ export async function getOrderDeposit(id:string){
  if(error)throw new Error("No pudimos cargar la seña de la nota.");
  return data as import("@/features/finance/payment-fields").DepositDetails|null;
 }
+
+export async function canDeleteCustomer(id: string): Promise<boolean> {
+  await requireDesigner();
+  if (!validId(id)) notFound();
+  const db = await createSupabaseServerClient();
+  const { data, error } = await db.rpc("customer_delete_status", { p_id: id });
+  if (error) throw new Error("No pudimos comprobar si se puede eliminar el cliente.");
+  return data === true;
+}
